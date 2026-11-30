@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Code for multi-category and fuzzy assortativity indices in complex networks"
+authors:
+  - family-names: Linhares
+    given-names: Thiago Luan Santos
+    affiliation: "Federal University of Ceará (UFC)"
+  - family-names: Rêgo
+    given-names: Leandro Chaves
+    affiliation: "Federal University of Ceará (UFC)"
+  - family-names: Fierens
+    given-names: Pablo Ignacio
+    affiliation: "Buenos Aires Institute of Technology (ITBA)"
+license: MIT
+repository-code: "https://github.com/Tluan07/Assortatividade_multi-categoria"
+doi: 10.5281/zenodo.24697331
