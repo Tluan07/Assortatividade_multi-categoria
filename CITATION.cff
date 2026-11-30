@@ -8,9 +8,11 @@ authors:
     affiliation: "Federal University of Ceará (UFC)"
   - family-names: Rêgo
     given-names: Leandro Chaves
+    https://orcid.org/0000-0002-4091-024X
     affiliation: "Federal University of Ceará (UFC)"
   - family-names: Fierens
     given-names: Pablo Ignacio
+    https://orcid.org/0000-0001-5725-0017
     affiliation: "Buenos Aires Institute of Technology (ITBA)"
 license: MIT
 repository-code: "https://github.com/Tluan07/Assortatividade_multi-categoria"
