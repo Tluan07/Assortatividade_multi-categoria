@@ -13,7 +13,7 @@ peso pelo tercil de recência da colaboração).
 
 Referência: Seção 3.4.2 da dissertação.
 Requer: assortatividade.py no mesmo diretório, e os dados brutos da WoS
-em CAMINHO_BASE (baixados automaticamente; ver README.md).
+em CAMINHO_BASE (exportados da Web of Science; ver README.md).
 """
 
 import os, math, random, statistics, zipfile, urllib.request, shutil
@@ -26,34 +26,18 @@ from assortatividade import s_min, s_max, s_jaccard, s_dir, calcular_r, momentos
 
 CAMINHO_BASE = './dados'
 
-URLS_DATASETS = {
-    'hist_of_prob': 'https://github.com/Tluan07/Assortatividade_multi-categoria/releases/download/v1.0/dados_hist_of_prob.zip',
-    'cryptography': 'https://github.com/Tluan07/Assortatividade_multi-categoria/releases/download/v1.0/dados_cryptography.zip'
-}
-
 def garantir_dados():
-    for nome, url in URLS_DATASETS.items():
-        pasta_destino = os.path.join(CAMINHO_BASE, nome)
-        os.makedirs(pasta_destino, exist_ok=True)
-        
-        ja_baixado = any(f.endswith('.txt') for f in os.listdir(pasta_destino)) or any(
-        os.path.isdir(os.path.join(pasta_destino, d)) and any(x.endswith('.txt') for x in os.listdir(os.path.join(pasta_destino, d)))
-        for d in os.listdir(pasta_destino))
-        if not ja_baixado:
-            caminho_zip = os.path.join(pasta_destino, f'{nome}.zip')
-            print(f"Baixando dataset '{nome}'...")
-            urllib.request.urlretrieve(url, caminho_zip)
-            print(f"Extraindo '{nome}'...")
-            with zipfile.ZipFile(caminho_zip, 'r') as zip_ref:
-                zip_ref.extractall(pasta_destino)
-            if os.path.exists(caminho_zip):
-                os.remove(caminho_zip)
-            for item in os.listdir(pasta_destino):
-                subpasta = os.path.join(pasta_destino, item)
-                if os.path.isdir(subpasta):
-                    for f in os.listdir(subpasta):
-                        shutil.move(os.path.join(subpasta, f), os.path.join(pasta_destino, f))
-                    os.rmdir(subpasta)
+    """Os dados brutos da Web of Science NAO sao redistribuidos (licenca da base).
+    Refaca as buscas e exporte os arquivos .txt (ver secao 'Data' do README.md)
+    e coloque-os em ./dados/hist_of_prob e ./dados/cryptography."""
+    faltando = []
+    for nome in ('hist_of_prob', 'cryptography'):
+        pasta = os.path.join(CAMINHO_BASE, nome)
+        if not (os.path.isdir(pasta) and any(f.endswith('.txt') for f in os.listdir(pasta))):
+            faltando.append(pasta)
+    if faltando:
+        raise SystemExit("Dados da Web of Science nao encontrados em:\n  " + "\n  ".join(faltando)
+                         + "\nVeja a secao 'Data' do README.md.")
 
 
 TOPICOS = {
