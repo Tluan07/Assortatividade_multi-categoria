@@ -1,0 +1,10 @@
+# data downloaded by the scripts
+dados/
+
+# python
+__pycache__/
+*.pyc
+
+# outputs
+metricas_redes.csv
+metricas_redes.tex

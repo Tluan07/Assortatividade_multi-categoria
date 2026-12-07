@@ -1,3 +1,7 @@
 networkx
+numpy
+scipy
 pandas
 openpyxl
+# optional, faster .xlsx reading:
+python-calamine
