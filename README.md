@@ -39,19 +39,71 @@ Install: `python -m pip install -r requirements.txt`
 ## How to run
 
 Run each script from the repository root, e.g. `python deezer_analise.py`, or
-`python metricas_redes.py deezer camara` for a subset of the metrics. Data are downloaded
-automatically on the first run, into `./dados/`; later runs reuse the local files.
+`python metricas_redes.py deezer camara` for a subset of the metrics. The Deezer and Chamber of Deputies data are downloaded
+automatically on the first run into `./dados/` and reused afterwards. The Web of Science
+data are **not** distributed and must be placed in `./dados/` by the user (see
+[Data availability](#data-availability)).
 
 - Fixed settings in all scripts: random seed `42`, `N = 10,000` sampled pairs.
 - Co-authorship scripts exclude papers with more than 25 authors.
 
-## Data
+## Data availability
 
-- **Deezer**: SNAP GEMSEC Deezer dataset, https://snap.stanford.edu/data/gemsec_deezer_dataset.html (downloaded by `deezer_analise.py`).
-- **Web of Science**: Core Collection, Topic field, searches "History of Probability" and "Cryptography", no restrictions, plain-text tagged export, performed on 23 June 2026. The exported files are provided in release `v1.0` (`dados_hist_of_prob.zip`, `dados_cryptography.zip`) and downloaded by the scripts.
-- **Chamber of Deputies**: Brazilian open data portal (2003-2025), packaged as `dados_camara.zip` in release `v1.0`.
+| Dataset | Used by | Availability |
+|---|---|---|
+| Deezer Europe (SNAP) | `deezer_analise.py`, `metricas_redes.py` | Public. Downloaded automatically. |
+| Chamber of Deputies | `camara_deputados.py`, `metricas_redes.py` | Public (open data). Downloaded automatically. |
+| Web of Science | `coautoria_crisp_*.py`, `citacao_*.py`, `metricas_redes.py` | **Not redistributed** (licensed data). Must be collected by the user. |
 
-The data release `v1.0` must stay available: the scripts download from it.
+### Web of Science (not included)
+
+The bibliographic records come from the Web of Science Core Collection (Clarivate), obtained
+under an institutional license. The license does not allow redistribution, so **the
+records, and any file that reproduces them at record level, are not included in this
+repository, its releases or its Zenodo archives**. Only the code is shared.
+
+To reproduce the results you need your own access to the Web of Science Core Collection:
+
+1. Run two independent searches in the **Topic** field, with the terms `History of Probability`
+   and `Cryptography`, with no restriction on period, language or document type.
+2. Export the results as **Plain text file** (tagged format) with the option
+   *Full Record and Cited References*. Web of Science exports at most 1,000 records per file,
+   so large results are split into several files.
+3. Place the exported `.txt` files directly in these folders (the scripts create them on the
+   first run):
+
+   ```
+   dados/
+   |-- hist_of_prob/   <- exported files for "History of Probability"
+   +-- cryptography/   <- exported files for "Cryptography"
+   ```
+4. Run the scripts as described above. If the files are missing, the scripts stop and print
+   these instructions.
+
+The searches used in the dissertation and papers were run on **23 June 2026**
+(Cryptography: 54 files; History of Probability: 31 files). Because Web of Science is updated
+continuously, repeating the searches later may return a slightly different set of records, so
+results may differ marginally from the published ones. Tags read by the scripts: `AU`, `WC`,
+`PY`, `DI`, `PG`, `CR`, `UT`.
+
+**Requesting the data.** The exact files used can be requested from the authors, subject to
+the permission of Clarivate. Please open an issue in this repository or contact the corresponding author.
+
+### Deezer
+
+SNAP GEMSEC Deezer dataset, https://snap.stanford.edu/data/gemsec_deezer_dataset.html
+(downloaded by `deezer_analise.py`).
+
+### Chamber of Deputies
+
+Brazilian Chamber of Deputies open data portal (2003-2025), public. The files are packaged as
+`dados_camara.zip` in release `v1.0`, from which `camara_deputados.py` downloads them. Keep that
+asset available.
+
+> **Note on earlier releases.** Releases before this change provided Web of Science files as
+> release assets. They were removed because of the license restrictions described above.
+> Versions of the scripts older than this change try to download them and will fail; use the
+> latest version.
 
 ## How to cite
 
