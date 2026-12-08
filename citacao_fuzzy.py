@@ -8,10 +8,10 @@ construção do grafo dirigido, cálculo das pertinências fuzzy
 
 Referência: Seção 4.3.1 da dissertação.
 Requer: assortatividade.py no mesmo diretório, e os dados brutos da WoS
-em CAMINHO_BASE (baixados automaticamente; ver README.md).
+em CAMINHO_BASE (exportados da Web of Science pelo usuário; ver README.md).
 """
 
-import os, re, math, random, statistics, zipfile, urllib.request, shutil
+import os, re, math, random, statistics
 import networkx as nx
 from itertools import accumulate
 
@@ -19,34 +19,48 @@ from assortatividade import calcular_r, momentos_amostra
 
 CAMINHO_BASE = './dados'
 
-URLS_DATASETS = {
-    'hist_of_prob': 'https://github.com/Tluan07/Assortatividade_multi-categoria/releases/download/v1.0/dados_hist_of_prob.zip',
-    'cryptography': 'https://github.com/Tluan07/Assortatividade_multi-categoria/releases/download/v1.0/dados_cryptography.zip'
+PASTAS_WOS = {
+    'hist_of_prob': os.path.join(CAMINHO_BASE, 'hist_of_prob'),
+    'cryptography': os.path.join(CAMINHO_BASE, 'cryptography'),
 }
 
+MSG_WOS = """
+Os dados da Web of Science NÃO são distribuídos com este repositório
+(licença Clarivate: redistribuição não permitida).
+
+Para reproduzir os resultados, é preciso ter acesso à Web of Science Core
+Collection e refazer a coleta descrita no README (seção "Web of Science"):
+
+  - campo de busca : Tópico (Topic)
+  - termos         : "History of Probability" e "Cryptography"
+  - filtros        : nenhum (sem restrição de período, idioma ou tipo)
+  - exportação     : Texto simples (Plain text file) com tags, opção
+                     "Full Record and Cited References", em blocos de
+                     1000 registros (tags usadas: AU, WC, PY, DI, PG, CR, UT)
+  - data da coleta : 23/06/2026 (buscas novas podem trazer resultados
+                     ligeiramente diferentes)
+
+Coloque os arquivos .txt exportados diretamente nas pastas abaixo:
+{pastas}
+
+Alternativamente, os dados podem ser solicitados aos autores, sujeitos
+à autorização da Clarivate.
+"""
+
+
 def garantir_dados():
-    for nome, url in URLS_DATASETS.items():
-        pasta_destino = os.path.join(CAMINHO_BASE, nome)
-        os.makedirs(pasta_destino, exist_ok=True)
-        
-        ja_baixado = any(f.endswith('.txt') for f in os.listdir(pasta_destino)) or any(
-        os.path.isdir(os.path.join(pasta_destino, d)) and any(x.endswith('.txt') for x in os.listdir(os.path.join(pasta_destino, d)))
-        for d in os.listdir(pasta_destino))
-        if not ja_baixado:
-            caminho_zip = os.path.join(pasta_destino, f'{nome}.zip')
-            print(f"Baixando dataset '{nome}'...")
-            urllib.request.urlretrieve(url, caminho_zip)
-            print(f"Extraindo '{nome}'...")
-            with zipfile.ZipFile(caminho_zip, 'r') as zip_ref:
-                zip_ref.extractall(pasta_destino)
-            if os.path.exists(caminho_zip):
-                os.remove(caminho_zip)
-            for item in os.listdir(pasta_destino):
-                subpasta = os.path.join(pasta_destino, item)
-                if os.path.isdir(subpasta):
-                    for f in os.listdir(subpasta):
-                        shutil.move(os.path.join(subpasta, f), os.path.join(pasta_destino, f))
-                    os.rmdir(subpasta)
+    """Verifica se os arquivos exportados da Web of Science estão presentes
+    localmente. Não baixa nada: os dados da WoS não podem ser redistribuídos."""
+    import sys
+    faltando = []
+    for pasta in PASTAS_WOS.values():
+        os.makedirs(pasta, exist_ok=True)
+        if not any(f.lower().endswith('.txt') for f in os.listdir(pasta)):
+            faltando.append(pasta)
+    if faltando:
+        print(MSG_WOS.format(pastas='\n'.join('  ' + p for p in faltando)))
+        sys.exit(1)
+
 
 TOPICOS = {
     'History of Probability' : os.path.join(CAMINHO_BASE, 'hist_of_prob'),
