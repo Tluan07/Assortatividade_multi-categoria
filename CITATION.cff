@@ -15,5 +15,6 @@ authors:
     orcid: "https://orcid.org/0000-0001-5725-0017"
     affiliation: "Buenos Aires Institute of Technology (ITBA)"
 license: MIT
-version: "2.0"
+version: "2.1"
+date-released: 2026-12-08
 repository-code: "https://github.com/Tluan07/Assortatividade_multi-categoria"
